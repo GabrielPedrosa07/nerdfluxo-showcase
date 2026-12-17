@@ -6,6 +6,20 @@ Diário visual de telas, interfaces e aprendizados técnicos do **NerdFluxo** �
 
 ---
 
+## 2026-12-17 — Canal de Contato & Validação com FormRequests em PT-BR (`/contato`)
+
+![Página de contato do NerdFluxo — layout em duas colunas em dark mode com formulário validado e contador de caracteres](screenshots/2026-12-17-formrequests-ptbr.png)
+
+### Visual e experiência na prática
+A tela de **Contato** ganhou um layout em duas colunas que combina com o restante do portal em dark mode: à esquerda, um resumo direto dos canais para pautas, comunidade e parcerias; à direita, o formulário com preservação do que já foi digitado (`old()`), destaque visual nos campos com erro, alertas acessíveis e contador de caracteres em tempo real.
+
+### Detalhe técnico
+- As regras de validação que ficavam espalhadas em `CommentController` e `ContactController` foram extraídas para classes `FormRequest` dedicadas (`StoreCommentRequest` e `StoreContactRequest`), aplicando `trim` automático em `prepareForValidation()` antes de validar tamanhos mínimos/máximos e exibindo mensagens claras em português.
+- Nos comentários com resposta aninhada (`posts/show.blade.php`), o envio de uma resposta inválida mantém apenas a caixa `<details>` correspondente aberta via `parent_comment_id`, sem misturar erros com o formulário principal.
+- Cobertura completa na nova suíte Feature `CommentAndContactValidationTest` (22 testes / 208 asserções passando na suíte total).
+
+---
+
 ## 2026-12-16 (Noite) — Tela Inicial Editorial & Grade de Destaques (`/`)
 
 ![Tela inicial do NerdFluxo 2.0 — Hero principal, destaques laterais em dark mode e navegação com Hub & Calls](screenshots/2026-12-16-nerdfluxo-home.png)
