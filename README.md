@@ -6,6 +6,19 @@ Diário visual de telas, interfaces e aprendizados técnicos do **NerdFluxo** �
 
 ---
 
+## 2026-12-16 (Noite) — Tela Inicial Editorial & Grade de Destaques (`/`)
+
+![Tela inicial do NerdFluxo 2.0 — Hero principal, destaques laterais em dark mode e navegação com Hub & Calls](screenshots/2026-12-16-nerdfluxo-home.png)
+
+### Visual e experiência na prática
+A home do **NerdFluxo 2.0** foi pensada com cara de portal editorial cinematográfico em dark mode: destaque principal à esquerda com navegação em carrossel, dois cards secundários à direita, tags de categoria em contraste alto e acesso direto no topo para o **Hub & Calls** ao vivo.
+
+### Detalhe técnico
+- No `HomeController`, o destaque principal (`is_home_main`) e os cards secundários (`is_featured` ordenados por `highlight_order`) contam com *fallback* automático para os artigos publicados mais recentes — garantindo que a grade nunca quebre nem fique vazia mesmo quando ninguém fixa uma matéria manualmente.
+- As consultas já usam *eager loading* (`with(['author', 'category'])`) e contagem filtrada só de comentários aprovados (`withCount`), evitando consultas extras na montagem da página.
+
+---
+
 ## 2026-12-16 — Hub de Comunidades Vértice (`/hub`)
 
 ![Hub de Comunidades NerdFluxo — interface em dark mode com comunidades ativas e criação de servidor](screenshots/2026-12-16-vertice-hub.png)
