@@ -6,6 +6,20 @@ Diário visual de telas, interfaces e aprendizados técnicos do **NerdFluxo** �
 
 ---
 
+## 2026-12-19 — Fórum de Dúvidas, Quizzes & Ranking de Karma (`/comunidade/desenvolvimento-web?tab=forum`)
+
+![Fórum de Dúvidas e sistema de Karma do NerdFluxo — interface em dark mode com status Resolvido, tags e insígnias](screenshots/2026-12-19-forum-quizzes-karma.png)
+
+### Visual e experiência na prática
+Dentro de cada comunidade do **Vértice**, o painel de **Fórum & Debates** reúne dúvidas com filtros por status (`Todas`, `Resolvidas`, `Em Aberto`), busca por título ou `#tag`, marcação de solução oficial, votos úteis e integração direta com o painel lateral de **Meu Karma** (insígnias por pontuação e acesso rápido ao ranking geral) e a aba de **Quizzes** cronometrados.
+
+### Detalhe técnico
+- Cobertura completa na nova suíte Feature `AcademicEngagementTest` (`php artisan test`: **21 testes / 256 asserções**), validando todo o ciclo de perguntas, respostas, marcação/troca de solução, votação útil, quizzes e ranking global.
+- Correções de *edge cases* reais no `AcademicEngagementController`, `Forum`, `Quiz` e `Gamification`: idempotência ao remarcar a mesma solução oficial (evitando duplicar os `+30` pontos de Karma), ajuste de pontos (`Gamification::adjustKarma`) quando a solução é transferida para outra resposta, bloqueio de auto-voto útil, normalização de tags e validação de existência de categoria/pergunta/resposta/quiz antes de persistir.
+- Melhorias de UX em `forum.js`, `quiz.js` e `community.blade.php`: substituição de `alert`/`confirm` por notificações e confirmações não bloqueantes (`VerticeCore`), exibição do ranking por quiz após o resultado e suporte a *deep-link* via `?tab=forum` e `?tab=quiz`.
+
+---
+
 ## 2026-12-17 — Canal de Contato & Validação com FormRequests em PT-BR (`/contato`)
 
 ![Página de contato do NerdFluxo — layout em duas colunas em dark mode com formulário validado e contador de caracteres](screenshots/2026-12-17-formrequests-ptbr.png)
