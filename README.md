@@ -6,6 +6,20 @@ Diário visual de telas, interfaces e aprendizados técnicos do **NerdFluxo** �
 
 ---
 
+## 2026-12-21 — Busca Global, Filtros por Tipo & Estados Vazios (`/busca` e `/comunidades/buscar`)
+
+![Busca Global do NerdFluxo — interface em dark mode com filtros por tipo, sugestões de tags e estado vazio com categorias populares](screenshots/2026-12-21-busca-global-ux.png)
+
+### Visual e experiência na prática
+A tela de **Busca Global (`/busca`)** e a busca de comunidades do **Vértice (`/comunidades/buscar`)** foram redesenhadas para acabar com becos sem saída quando o termo não retorna resultados ou quando a pessoa entra direto na página sem digitar nada. Além do campo principal com botão dedicado de limpar busca e atalhos rápidos por `#tag`, os resultados agora podem ser filtrados por **Tudo**, **Artigos** ou **Produtos**, e o estado vazio exibe cards clicáveis de **Categorias Populares** com contagem de artigos e atalhos para Postagens, Loja e Hub.
+
+### Detalhe técnico
+- No `SearchController`, o termo passa por `trim()` e validação multi-byte (`mb_strlen($query) >= 2`), evitando consultas `LIKE` desnecessárias com espaços ou caracteres únicos, e a busca em artigos também considera categoria e tags associadas via `orWhereHas` (mantendo apenas posts publicados e produtos ativos).
+- Melhorias de acessibilidade semântica em `search/index.blade.php`, `vertice/search.blade.php` e `partials/navbar.blade.php` com `role="search"`, `aria-label` descritivos, `<label class="sr-only">` e regiões `role="status"`/`aria-live="polite"`.
+- Cobertura na nova suíte Feature `GlobalSearchAndAccessibilityTest` (`php artisan test`: **21 testes / 221 asserções** passando).
+
+---
+
 ## 2026-12-19 — Fórum de Dúvidas, Quizzes & Ranking de Karma (`/comunidade/desenvolvimento-web?tab=forum`)
 
 ![Fórum de Dúvidas e sistema de Karma do NerdFluxo — interface em dark mode com status Resolvido, tags e insígnias](screenshots/2026-12-19-forum-quizzes-karma.png)
