@@ -6,6 +6,20 @@ Diário visual de telas, interfaces e aprendizados técnicos do **NerdFluxo** �
 
 ---
 
+## 2026-12-22 — Diagnóstico de Saúde do Sistema (`php artisan nerdfluxo:health` & `/admin`)
+
+![Painel Admin do NerdFluxo — interface em dark mode com Diagnóstico do Sistema mostrando SQLite WAL ativo, migrations, storage público e contagens](screenshots/2026-12-22-health-check-diagnostico.png)
+
+### Visual e experiência na prática
+O **Painel Admin (`/admin`)** passou a exibir um bloco dedicado de **Diagnóstico do Sistema** integrado às métricas do portal, reunindo status em tempo real de **Banco & SQLite WAL**, **Migrations**, **Storage Público**, **Conteúdo & Vértice** e **Runtime & Cache** — os mesmos dados que também podem ser consultados no terminal pelo novo comando `php artisan nerdfluxo:health` (com saída tabular ou `--json` / `--strict`).
+
+### Detalhe técnico
+- A lógica de inspeção foi centralizada no serviço `SystemHealthInspector`, evitando duplicação entre a camada CLI (`NerdfluxoHealthCommand`) e a camada web (`Admin\DashboardController`).
+- No SQLite, o serviço consulta `PRAGMA journal_mode` para confirmar se o modo **WAL** está ativo (diferenciando bancos em arquivo de bancos `:memory:` usados na suíte de testes), compara os arquivos em `database/migrations` com o repositório do `Migrator` para detectar pendências e valida os links configurados em `filesystems.links` (`public/storage`).
+- Cobertura completa na nova suíte Feature `NerdfluxoHealthCommandTest` (`php artisan test`: **21 testes / 191 asserções** passando).
+
+---
+
 ## 2026-12-21 — Busca Global, Filtros por Tipo & Estados Vazios (`/busca` e `/comunidades/buscar`)
 
 ![Busca Global do NerdFluxo — interface em dark mode com filtros por tipo, sugestões de tags e estado vazio com categorias populares](screenshots/2026-12-21-busca-global-ux.png)
