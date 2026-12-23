@@ -6,6 +6,20 @@ Diário visual de telas, interfaces e aprendizados técnicos do **NerdFluxo** �
 
 ---
 
+## 2026-12-23 — Ferramentas Colaborativas: Live Code, SQL Playground & Lousa Digital (`/comunidade/{slug}?tab=sql-playground`)
+
+![SQL Playground Interativo do NerdFluxo — interface em dark mode com explorador de tabelas didáticas, editor SQL, atalhos de consulta e execução automática](screenshots/2026-12-23-study-tools-colaborativas.png)
+
+### Visual e experiência na prática
+As três ferramentas colaborativas integradas às salas do **Vértice** (**Live Code Editor**, **SQL Playground Interativo** e **Lousa Digital**) ganharam suporte direto a *deep-link* por aba (`?tab=live-code`, `?tab=sql-playground` e `?tab=whiteboard`), barra de abas responsiva sem cortes em telas de notebook e execução automática da consulta inicial no **SQL Playground** para já exibir o esquema das tabelas e o resultado ao abrir a aba.
+
+### Detalhe técnico
+- **Endurecimento e validação em `StudyToolsController`, `LiveCode`, `SqlPlayground` e `Whiteboard`:** sanitização estrita de nomes de arquivo no Live Code (bloqueando *path traversal*), inferência automática da linguagem pela extensão, checagem de canal existente e validação estrutural das formas salvas na Lousa Digital (com suporte a *polling* incremental via `after_id`).
+- **Segurança e isolamento no `SqlPlayground`:** bloqueio de múltiplas instruções encadeadas (`SELECT 1; DROP TABLE ...`) ignorando ponto e vírgula dentro de *strings* e comentários, bloqueio de diretivas perigosas (`ATTACH`, `DETACH`, `VACUUM`, `PRAGMA writable_schema`), suporte a CTEs (`WITH ... SELECT`), limite de 500 linhas por pré-visualização e banco `:memory:` automático durante a suíte PHPUnit para não sujar o arquivo local.
+- **UX sem diálogos nativos:** substituição de `alert`/`confirm`/`prompt` em `sql_playground.js` e `whiteboard.js` pelos componentes do `VerticeCore`, guarda contra inicialização duplicada ao alternar abas e nova suíte Feature `StudyToolsTest` (`php artisan test`: **22 testes / 255 asserções** passando).
+
+---
+
 ## 2026-12-22 — Diagnóstico de Saúde do Sistema (`php artisan nerdfluxo:health` & `/admin`)
 
 ![Painel Admin do NerdFluxo — interface em dark mode com Diagnóstico do Sistema mostrando SQLite WAL ativo, migrations, storage público e contagens](screenshots/2026-12-22-health-check-diagnostico.png)
