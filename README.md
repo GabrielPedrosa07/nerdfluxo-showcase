@@ -6,6 +6,20 @@ Diário visual de telas, interfaces e aprendizados técnicos do **NerdFluxo** �
 
 ---
 
+## 2026-12-24 — Cache Inteligente na Home & Barra de Categorias Populares (`/`)
+
+![Home do NerdFluxo — interface em dark mode com destaque editorial e barra de Categorias Populares logo abaixo do Hero](screenshots/2026-12-24-home-cache-categorias.png)
+
+### Visual e experiência na prática
+A página inicial (`/`) ganhou uma barra de **Categorias Populares** logo abaixo do *bento grid* editorial, ordenando automaticamente os temas com mais matérias publicadas e maior volume de leituras (**Jogos**, **Cinema e TV**, **Artigos & Tech**, **Otaku**, **Quadrinhos** e **Curiosidades**) com ícone e contador direto ao ponto, antes mesmo da dobra seguinte.
+
+### Detalhe técnico
+- Criado `PortalCacheService` centralizando o cache curto da Home (`nerdfluxo.home.payload`, 120s), categorias populares (`nerdfluxo.categories.popular`, 300s), menu de navegação e barra de últimas notícias, eliminando também consultas soltas nos partials de layout (`navbar`, `footer` e `app`).
+- No **Laravel 13**, `config/cache.php` vem com `serializable_classes => false` por padrão — o que faria `unserialize()` falhar no driver `file` caso coleções Eloquent fossem gravadas diretamente. Para manter a proteção intacta, o serviço persiste **apenas arrays primitivos** no cache (incluindo o tempo de leitura pré-calculado) e reidrata os models via `newFromBuilder()` e `setRelation()`, zerando consultas às tabelas da Home em *cache hit*.
+- Invalidação automática via hooks de model no `AppServiceProvider` (`Post`, `Category`, `Product`, `EditorialBanner`, `Comment` e `Like`) e limpeza explícita após `syncHomeMain()` no `Admin\PostController` (onde também foi corrigido o fallback quando `slug` vem omitido no payload), coberta pela suíte `HomeCacheAndPopularCategoriesTest` (`php artisan test`: **19 testes / 198 asserções** passando).
+
+---
+
 ## 2026-12-23 — Ferramentas Colaborativas: Live Code, SQL Playground & Lousa Digital (`/comunidade/{slug}?tab=sql-playground`)
 
 ![SQL Playground Interativo do NerdFluxo — interface em dark mode com explorador de tabelas didáticas, editor SQL, atalhos de consulta e execução automática](screenshots/2026-12-23-study-tools-colaborativas.png)
