@@ -6,6 +6,20 @@ Diário visual de telas, interfaces e aprendizados técnicos do **NerdFluxo** �
 
 ---
 
+## 2026-12-25 — Experiência de Leitura no Artigo: Tempo Estimado & Barra de Progresso (`/posts/{post}`)
+
+![Página de artigo do NerdFluxo — interface em dark mode com pill de tempo de leitura, contagem de palavras, porcentagem lida e barra de progresso abaixo da navbar](screenshots/2026-12-25-artigo-progresso-leitura.png)
+
+### Visual e experiência na prática
+A tela de leitura de artigos (`/posts/{post}`) recebeu um cabeçalho editorial mais limpo no dark mode: ao lado da tag da categoria, uma pílula dedicada mostra o **tempo estimado de leitura**, a **contagem de palavras** e a **porcentagem já lida** em tempo real, acompanhada por um destaque sutil para o resumo (*lead*) da matéria e por uma **barra fina de progresso** fixa logo abaixo da navbar.
+
+### Detalhe técnico
+- No `Post` model, `getReadingTimeAttribute()` deixou de depender do `str_word_count()` padrão do PHP (que fragmenta palavras acentuadas em português e podia devolver `0 min` em textos curtos). Foi extraído `Post::wordCount()` com decodificação de entidades HTML e tokenização UTF-8 via regex Unicode (`[\p{L}\p{N}]`), garantindo retorno inteiro com mínimo de `1 min`.
+- A barra de progresso (`public/js/reading-progress.js`) calcula a evolução especificamente sobre a área do texto (`[data-reading-article-body]`), usando `requestAnimationFrame` com listeners `passive: true`, `transform: scaleX(...)` para evitar *layout thrashing*, atributos `role="progressbar"` / `aria-valuenow` e respeito a `prefers-reduced-motion`.
+- Cobertura na nova suíte Feature `PostShowReadingExperienceTest` (`php artisan test`: **19 testes / 179 asserções** passando).
+
+---
+
 ## 2026-12-24 — Cache Inteligente na Home & Barra de Categorias Populares (`/`)
 
 ![Home do NerdFluxo — interface em dark mode com destaque editorial e barra de Categorias Populares logo abaixo do Hero](screenshots/2026-12-24-home-cache-categorias.png)
