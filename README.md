@@ -6,6 +6,20 @@ Diário visual de telas, interfaces e aprendizados técnicos do **NerdFluxo** �
 
 ---
 
+## 2026-12-28 — Painel Admin: Segurança de Rotas, Moderação & Dashboard (`/admin`)
+
+![Painel Admin do NerdFluxo — interface em dark mode com KPIs em linha única, gráfico de Posts por Categoria e fila de Moderação & Comentários Recentes](screenshots/2026-12-28-admin-security-moderation.png)
+
+### Visual e experiência na prática
+O **Painel Admin (`/admin`)** passou a exibir a fila de **Moderação & Comentários Recentes** lado a lado com o gráfico de **Posts por Categoria** (agora filtrando apenas categorias com publicações ativas para manter a leitura limpa), além de KPIs alinhados em linha única, atalhos rápidos com contador de pendentes e zero exposição de e-mails na visão geral.
+
+### Detalhe técnico
+- Criada a suíte Feature `AdminPanelSecurityAndModerationTest` (`php artisan test`: **22 testes / 334 asserções** passando), validando redirecionamento para login em rotas `/admin` para visitantes, bloqueio com `403` para usuários comuns e moderadores (`IsAdmin`), acesso completo para administradores, moderação de comentários, bloqueio/desbloqueio de usuários e CRUD completo de posts e produtos.
+- Endurecimento nos controllers administrativos: normalização do filtro `?status=` em `Admin\CommentController`, aprovação idempotente evitando notificações `CommentReplied` duplicadas quando um comentário já aprovado é reconfirmado, fallback seguro ao bloquear usuário com motivo em branco e geração resiliente de *slug* quando o campo vem só com espaços ou caracteres especiais em `Admin\PostController` e `Admin\ProductController`.
+- O `Admin\DashboardController` já consultava `$recentComments` sem renderizá-los; o painel foi conectado à view mantendo apenas nome de exibição, trecho, matéria vinculada e status.
+
+---
+
 ## 2026-12-25 — Experiência de Leitura no Artigo: Tempo Estimado & Barra de Progresso (`/posts/{post}`)
 
 ![Página de artigo do NerdFluxo — interface em dark mode com pill de tempo de leitura, contagem de palavras, porcentagem lida e barra de progresso abaixo da navbar](screenshots/2026-12-25-artigo-progresso-leitura.png)
