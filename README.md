@@ -6,6 +6,20 @@ Diário visual de telas, interfaces e aprendizados técnicos do **NerdFluxo** �
 
 ---
 
+## 2026-12-29 — Vitrine da Loja NerdFluxo: Filtros por Faixa de Preço & Ordenação Rápida (`/loja`)
+
+![Vitrine da Loja NerdFluxo — interface em dark mode com cabeçalho de curadoria, resumo do catálogo, filtros rápidos por faixa de preço com contadores e atalhos de ordenação](screenshots/2026-12-29-loja-vitrine-filtros.png)
+
+### Visual e experiência na prática
+A vitrine da **Loja NerdFluxo (`/loja`)** ganhou um novo cabeçalho editorial com resumo do catálogo (total de itens ativos e menor valor disponível), filtros rápidos em pílulas por **faixa de preço** (*Todas*, *Até R$ 200*, *R$ 200 – R$ 350* e *Acima de R$ 350*) já exibindo a contagem de itens de cada faixa, atalhos diretos de ordenação (*Mais recentes*, *Menor preço*, *Maior preço* e *A–Z*) e cards com altura alinhada, selo de faixa e estado vazio amigável com botão de reset.
+
+### Detalhe técnico
+- Em `App\Models\Product`, as faixas e opções de ordenação foram centralizadas em `PRICE_RANGES` e `SORT_OPTIONS` com os scopes `inPriceRange()` e `sortedBy()` (incluindo desempate determinístico por `id`) e o helper `priceTierLabel()`.
+- No `ProductController@index`, o resumo do catálogo e as contagens de todas as faixas de preço são calculados em uma **única query SQL agregada** (`COUNT`, `MIN`, `MAX` e `SUM(CASE WHEN ...)`), com validação de parâmetros inválidos (`faixa`/`sort`), paginação preservando os filtros ativos via `partials.pagination` e `appends()` enxuto.
+- Cobertura na nova suíte Feature `ShopShowcaseTest` (`php artisan test`: **19 testes / 186 asserções** passando).
+
+---
+
 ## 2026-12-28 — Painel Admin: Segurança de Rotas, Moderação & Dashboard (`/admin`)
 
 ![Painel Admin do NerdFluxo — interface em dark mode com KPIs em linha única, gráfico de Posts por Categoria e fila de Moderação & Comentários Recentes](screenshots/2026-12-28-admin-security-moderation.png)
