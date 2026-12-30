@@ -6,6 +6,20 @@ Diário visual de telas, interfaces e aprendizados técnicos do **NerdFluxo** �
 
 ---
 
+## 2026-12-30 — Refatoração de Tipagem, Casos Nulos e Testes nos Models do Vértice (`/comunidade/jogos` & `/privado`)
+
+![Comunidade Jogos no Hub Vértice do NerdFluxo — interface em dark mode com canais de texto/voz, feed de mensagens em tempo real e roster de presença Online/Offline](screenshots/2026-12-30-vertice-models-tipagem.png)
+
+### Visual e experiência na prática
+Nos bastidores das salas de comunidade e das conversas privadas do **Vértice** (`/comunidade/{slug}` e `/privado`), a camada de presença e mensagens sustenta em tempo real o **roster de membros** (*Em Chamada*, *Online* e *Offline* com status customizado), o histórico dos canais de texto e os previews de DMs e respostas citadas. A refatoração garantiu contratos mais previsíveis entre os models PDO e os controllers sem alterar o fluxo visual da interface.
+
+### Detalhe técnico
+- **Tipagem e casos nulos em `Presence`, `Message` e `PrivateMessage`:** guardas explícitos para IDs não positivos (`<= 0`), normalização de status (`normalizeStatus`, `normalizeCustomStatus`, `resolveStoredStatus`, `buildStatusPayload`), clamp seguro de limites e retorno `?array` consistente em `PrivateMessage::sendMessage()` (com checagem defensiva em `ApiController` e `PrivateChatController`).
+- **Remoção de duplicação com `MessageReactionHelper`:** extração de `decode()`, `toggle()`, `encode()` e `nullableTrim()` para unificar o tratamento de `reactions_json` (incluindo JSON inválido ou vazio) e campos opcionais nulos entre `Message` e `PrivateMessage`, além de helpers puros em `PrivateMessage` (`formatPreviewText()` e `compareConversations()`).
+- **Correção de drift de schema + suítes PHPUnit:** nova migration idempotente `2026_12_30_000001_sync_vertice_presence_and_message_columns` sincronizando `reactions_json`/`is_pinned` e `typing_in_channel_id` para bancos novos, somada às suítes `VerticeModelsHelpersTest` (unitária pura) e `VerticeModelsNullSafetyTest` (feature) — `php artisan test`: **23 testes (275 asserções)** passando.
+
+---
+
 ## 2026-12-29 — Vitrine da Loja NerdFluxo: Filtros por Faixa de Preço & Ordenação Rápida (`/loja`)
 
 ![Vitrine da Loja NerdFluxo — interface em dark mode com cabeçalho de curadoria, resumo do catálogo, filtros rápidos por faixa de preço com contadores e atalhos de ordenação](screenshots/2026-12-29-loja-vitrine-filtros.png)
