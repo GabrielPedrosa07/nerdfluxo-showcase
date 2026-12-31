@@ -6,6 +6,20 @@ Diário visual de telas, interfaces e aprendizados técnicos do **NerdFluxo** �
 
 ---
 
+## 2026-12-31 — CRUD Completo de Categorias no Painel Admin (`/admin/categories`)
+
+![Gerenciar Categorias no Painel Admin do NerdFluxo — interface em dark mode com criação rápida por ícone e cor editorial, pré-visualização em tempo real e tabela com edição e proteção de exclusão](screenshots/2026-12-31-admin-categorias-crud.png)
+
+### Visual e experiência na prática
+A tela **Gerenciar Categorias (`/admin/categories`)** passou a reunir o ciclo completo de gerenciamento em uma interface alinhada ao dark mode do NerdFluxo: formulário de criação com **seletor de cor editorial (`#RRGGBB`)**, atalhos rápidos de **ícone em emoji**, **pré-visualização ao vivo** do badge, listagem com slug automático, contagem de postagens vinculadas e modal dedicado para editar categorias existentes sem sair da página.
+
+### Detalhe técnico
+- **Validação em PT-BR com FormRequests compartilhados:** criação da base abstrata `CategoryRequest` estendida por `StoreCategoryRequest` e `UpdateCategoryRequest`, normalizando espaços/hexadecimal e retornando mensagens claras em português para nome obrigatório, unicidade (ignorando o registro atual na edição), limite de caracteres e formato `#RRGGBB`.
+- **Deduplicação segura de slugs (`Category::generateUniqueSlug()`):** ao criar ou renomear categorias (por exemplo `"Sci-Fi"` vs. `"Sci Fi"` ou strings apenas com pontuação), o helper gera slugs únicos com sufixo incremental (`-2`, `-3`) e preserva o próprio slug quando o registro atual é atualizado sem colisão.
+- **Integridade referencial & suíte PHPUnit:** bloqueio explícito de exclusão quando `posts()->exists()` retorna verdadeiro (`Admin\CategoryController@destroy`) e cobertura completa na nova suíte `AdminCategoryCrudTest` (`php artisan test`: **20 testes / 210 asserções** passando).
+
+---
+
 ## 2026-12-30 — Refatoração de Tipagem, Casos Nulos e Testes nos Models do Vértice (`/comunidade/jogos` & `/privado`)
 
 ![Comunidade Jogos no Hub Vértice do NerdFluxo — interface em dark mode com canais de texto/voz, feed de mensagens em tempo real e roster de presença Online/Offline](screenshots/2026-12-30-vertice-models-tipagem.png)
