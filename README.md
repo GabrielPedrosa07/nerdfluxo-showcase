@@ -6,6 +6,20 @@ Diário visual de telas, interfaces e aprendizados técnicos do **NerdFluxo** �
 
 ---
 
+## 2027-01-01 — Newsletter no Rodapé: Inscrição Idempotente, Validação em PT-BR & Feedback Visual (`/#newsletter-box`)
+
+![Rodapé do NerdFluxo em dark mode exibindo o formulário de newsletter com campo normalizado, botão Assinar e feedback visual inline de confirmação](screenshots/2027-01-01-newsletter-hardening.png)
+
+### Visual e experiência na prática
+A área **Fique por dentro** no rodapé do NerdFluxo recebeu um refinamento visual e funcional mantendo o dark mode do portal: o campo de e-mail ganhou botão **Assinar** mais legível, indicação discreta de curadoria sem spam e feedback inline dedicado logo abaixo do formulário — diferenciando claramente confirmação de nova inscrição (verde), aviso informativo quando o e-mail já estava cadastrado (azul) e mensagens de validação (vermelho), além de envio progressivo sem recarregar a página.
+
+### Detalhe técnico
+- **Normalização e idempotência em `Subscriber`:** adicionados `normalizeEmail()` (`trim` + `mb_strtolower` UTF-8), mutator de atributo em `email` e `subscribeIdempotently()`, com lookup case-insensitive (`LOWER(email)`) e guarda contra `QueryException` concorrente para impedir duplicidades sem quebrar re-inscrições.
+- **FormRequest em PT-BR (`StoreNewsletterRequest`) & `NewsletterController`:** pré-normalização em `prepareForValidation()`, regras `email:rfc` com mensagens em português e resposta idempotente (`already_subscribed`, HTTP `200` em JSON / flash `info` em HTML) em vez de tratar e-mail repetido como erro de formulário.
+- **Isolamento de erros e suíte Feature:** guarda em `footer.blade.php` impede que erros de `email` vindos de outros formulários (`/contato`, `/login`) vazem para o rodapé, com cobertura completa na nova suíte `NewsletterSubscriptionTest` (`php artisan test`: **21 testes / 193 asserções** passando).
+
+---
+
 ## 2026-12-31 — CRUD Completo de Categorias no Painel Admin (`/admin/categories`)
 
 ![Gerenciar Categorias no Painel Admin do NerdFluxo — interface em dark mode com criação rápida por ícone e cor editorial, pré-visualização em tempo real e tabela com edição e proteção de exclusão](screenshots/2026-12-31-admin-categorias-crud.png)
